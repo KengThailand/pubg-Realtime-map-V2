@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Map Overlay Control Panel</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #1a1a1a; color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .control-box { background: #262626; padding: 30px; border-radius: 10px; box-shadow: 0 8px 25px rgba(0,0,0,0.6); width: 480px; border: 1px solid #333; }
+        h2 { text-align: center; margin-top: 0; color: #f39c12; border-bottom: 2px solid #333; padding-bottom: 15px; letter-spacing: 1px; }
+        h3 { font-size: 13px; color: #888; margin-top: 25px; margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 5px; text-transform: uppercase; }
+        
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 13px; color: #bbb; }
+        input[type="text"], input[type="number"] { width: 100%; padding: 10px; border: 1px solid #444; border-radius: 5px; background: #111; color: #fff; box-sizing: border-box; outline: none; }
+        input:focus { border-color: #f39c12; }
+        input[type="color"] { width: 100%; height: 40px; border: none; cursor: pointer; background: transparent; padding: 0; }
+        
+        .flex-row { display: flex; gap: 12px; }
+        .flex-row .form-group { flex: 1; }
+        
+        .button-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 25px; }
+        button { padding: 12px; color: white; border: none; border-radius: 5px; font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.2s; text-transform: uppercase; }
+        
+        .btn-copy { background: #17a2b8; }
+        .btn-copy:hover { background: #138496; }
+        .btn-preview { background: #f39c12; color: #000; }
+        .btn-preview:hover { background: #e67e22; }
+        .btn-save { background: #28a745; grid-column: span 1; }
+        .btn-save:hover { background: #218838; }
+        .btn-reset { background: #6c757d; grid-column: span 1; }
+        .btn-reset:hover { background: #5a6268; }
+
+        .footer-action { grid-column: span 2; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="control-box">
+        <h2>⚙️ MAP OVERLAY</h2>
+        
+        <h3>1. API CONFIGURATION</h3>
+        <div class="form-group">
+            <label>Account ID:</label>
+            <input type="text" id="accountId">
+        </div>
+        <div class="form-group">
+            <label>Tournament ID:</label>
+            <input type="text" id="tournamentId">
+        </div>
+
+        <h3>2. THEME COLORS</h3>
+        <div class="flex-row">
+            <div class="form-group">
+                <label>Alive:</label>
+                <input type="color" id="aliveColor" value="#ffffff">
+            </div>
+            <div class="form-group">
+                <label>Knocked:</label>
+                <input type="color" id="groggyColor" value="#ff4c4c">
+            </div>
+            <div class="form-group">
+                <label>Dead:</label>
+                <input type="color" id="deadColor" value="#888888">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Logo Background Color:</label>
+            <input type="color" id="logoBgColor" value="#0d0628">
+        </div>
+
+        <h3>3. LAYOUT & POSITION</h3>
+        <div class="flex-row">
+            <div class="form-group">
+                <label>Width (px):</label>
+                <input type="number" id="boxWidth" value="420">
+            </div>
+            <div class="form-group">
+                <label>Offset X:</label>
+                <input type="number" id="offsetX" value="0">
+            </div>
+            <div class="form-group">
+                <label>Offset Y:</label>
+                <input type="number" id="offsetY" value="0">
+            </div>
+        </div>
+
+        <div class="button-grid">
+            <button class="btn-save" onclick="saveSettings()">💾 Save Settings</button>
+            <button class="btn-reset" onclick="resetSettings()">🔄 Reset Defaults</button>
+            <button id="copyBtn" class="btn-copy footer-action" onclick="copyLink()">📋 COPY OBS LINK</button>
+            <button class="btn-preview footer-action" onclick="openOverlay()"> OPEN LIVE PREVIEW </button>
+        </div>
+    </div>
+
+    <script>
+        // ค่าเริ่มต้น
+        const defaultSettings = {
+            aliveColor: "#ffffff",
+            groggyColor: "#ff4c4c",
+            deadColor: "#888888",
+            logoBgColor: "#0d0628",
+            boxWidth: "420",
+            offsetX: "0",
+            offsetY: "0"
+        };
+
+        // ฟังก์ชันดึงค่าจาก UI
+        function getCurrentValues() {
+            return {
+                accountId: document.getElementById('accountId').value,
+                tournamentId: document.getElementById('tournamentId').value,
+                aliveColor: document.getElementById('aliveColor').value,
+                groggyColor: document.getElementById('groggyColor').value,
+                deadColor: document.getElementById('deadColor').value,
+                logoBgColor: document.getElementById('logoBgColor').value,
+                boxWidth: document.getElementById('boxWidth').value,
+                offsetX: document.getElementById('offsetX').value,
+                offsetY: document.getElementById('offsetY').value
+            };
+        }
+
+        // ฟังก์ชันใส่ค่าลงใน UI
+        function setValuesToUI(data) {
+            Object.keys(data).forEach(key => {
+                const el = document.getElementById(key);
+                if (el) el.value = data[key];
+            });
+        }
+
+        // ฟังก์ชัน บันทึกค่า (Save)
+        function saveSettings() {
+            const data = getCurrentValues();
+            localStorage.setItem('mapOverlay_settings', JSON.stringify(data));
+            alert("✅ Settings Saved Successfully!");
+        }
+
+        // ฟังก์ชัน รีเซ็ต (Reset)
+        function resetSettings() {
+            if (confirm("Are you sure you want to reset all settings to default?")) {
+                setValuesToUI(defaultSettings);
+                localStorage.removeItem('mapOverlay_settings');
+            }
+        }
+
+        // ฟังก์ชัน โหลดค่าเมื่อเปิดหน้าเว็บ (Auto Load)
+        window.onload = function() {
+            const saved = localStorage.getItem('mapOverlay_settings');
+            if (saved) {
+                setValuesToUI(JSON.parse(saved));
+            }
+        };
+
+        // สร้าง Query String สำหรับ Overlay
+        function getOverlayParams() {
+            const v = getCurrentValues();
+            return `?account_id=${v.accountId}&tournament_id=${v.tournamentId}&api_mode=live&alive_bg=${encodeURIComponent(v.aliveColor)}&groggy_bg=${encodeURIComponent(v.groggyColor)}&dead_bg=${encodeURIComponent(v.deadColor)}&logo_bg=${encodeURIComponent(v.logoBgColor)}&width=${v.boxWidth}&ox=${v.offsetX}&oy=${v.offsetY}`;
+        }
+
+        function copyLink() {
+            const fullUrl = new URL('overlay.html' + getOverlayParams(), window.location.href).href;
+            navigator.clipboard.writeText(fullUrl).then(() => {
+                const btn = document.getElementById('copyBtn');
+                btn.innerText = '✅ LINK COPIED!';
+                btn.style.background = '#28a745'; 
+                setTimeout(() => { 
+                    btn.innerText = '📋 COPY OBS LINK'; 
+                    btn.style.background = '#17a2b8'; 
+                }, 2000);
+            });
+        }
+
+        function openOverlay() {
+            window.open('overlay.html' + getOverlayParams(), '_blank');
+        }
+        loadSettings();
+    </script>
+
+</body>
+</html>
