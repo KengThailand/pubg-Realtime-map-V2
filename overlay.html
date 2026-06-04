@@ -86,7 +86,6 @@
             bottom: var(--offset-y); 
             left: 50%; transform: translateX(-50%);
             display: flex; background-color: var(--logo-bg);
-            border: 2px solid #000;
             border-bottom: none; color: #fff; 
             padding: 1px 10px; 
         }
@@ -98,7 +97,15 @@
         
         .status-label { color: #ffffff; margin-right: 15px; font-size: 18px; }
         .status-icon { margin-right: 15px; color: #ffffff; font-size: 14px;}
-        .status-value { font-size: 26px; font-weight: bold; } 
+        .status-value { 
+    font-size: 26px; 
+    font-weight: normal; 
+    /* เพิ่มการตั้งค่าด้านล่างนี้เพื่อฟิกขนาดกรอบ */
+    display: inline-block;
+    min-width: 10px; /* กำหนดความกว้างให้คงที่ (ปรับตัวเลขเพิ่ม/ลดได้ตามฟอนต์จริง) */
+    text-align: center; /* จัดให้ตัวเลขอยู่กึ่งกลาง */
+    font-variant-numeric: tabular-nums; /* ช่วยให้ตัวเลขแต่ละตัวกินพื้นที่ความกว้างเท่าๆ กัน (หากฟอนต์รองรับ) */
+} 
 
     </style>
 </head>
